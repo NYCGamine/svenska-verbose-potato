@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Svenska Verb-Kort — 365 Verb</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#1B365D',
+              light: '#2A4D7F',
+              dark: '#112440',
+            },
+            cream: '#FAF8F5',
+            skysoft: '#EAF2FA',
+            skyheader: '#E8F0FE',
+            sage: {
+              DEFAULT: '#2D7D57',
+              soft: '#E8F5EE',
+            },
+            amberwarm: {
+              DEFAULT: '#D9822B',
+              soft: '#FDF3E7',
+            },
+            coral: {
+              DEFAULT: '#C94A4A',
+              soft: '#FDECEC',
+            },
+          },
+          boxShadow: {
+            card: '0 8px 28px rgba(27, 54, 93, 0.09)',
+            soft: '0 2px 10px rgba(27, 54, 93, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #EFECE6;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    @media (max-width: 520px) {
+      html, body {
+        background-color: #FAF8F5;
+      }
+    }
+
+    /* 3D Flashcard Flip Mechanics */
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Exact Textbook Verbgrupp Diagram Styling */
+    .vg-diagram {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: 'Inter', sans-serif;
+      color: #1B365D;
+      line-height: 1.1;
+      user-select: none;
+    }
+
+    .vg-label {
+      font-weight: 800;
+      font-size: 0.68rem;
+      margin-right: 1px;
+    }
+
+    .vg-box-wrap {
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .vg-stem {
+      border: 1.2px dashed #64748B;
+      border-right: none;
+      padding: 2px 3px 2px 4px;
+      font-size: 0.66rem;
+      font-weight: 500;
+      background: rgba(234, 242, 250, 0.5);
+      border-radius: 3px 0 0 3px;
+      white-space: nowrap;
+    }
+
+    .vg-endings {
+      display: inline-flex;
+      flex-direction: column;
+      border: 1.35px solid #1B365D;
+      background: #FFFFFF;
+      border-radius: 3px;
+      overflow: hidden;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .vg-endings span {
+      font-size: 0.64rem;
+      padding: 1px 3px;
+      font-weight: 500;
+      display: block;
+    }
+
+    .vg-endings span.vg-mid {
+      border-top: 1px dashed #94A3B8;
+      border-bottom: 1px dashed #94A3B8;
+      background: rgba(234, 242, 250, 0.55);
+    }
+
+    .vg-sup-box {
+      border: 1.2px dashed #64748B;
+      padding: 2px 3px;
+      font-size: 0.62rem;
+      border-radius: 3px;
+      background: rgba(234, 242, 250, 0.5);
+    }
+
+    /* Larger diagram for Front Hint */
+    .vg-large .vg-label { font-size: 0.9rem; margin-right: 4px; }
+    .vg-large .vg-stem { font-size: 0.88rem; padding: 3px 5px 3px 7px; }
+    .vg-large .vg-endings { min-width: 30px; }
+    .vg-large .vg-endings span { font-size: 0.85rem; padding: 2px 6px; }
+    .vg-large .vg-sup-box { font-size: 0.85rem; padding: 3px 6px; }
+
+    /* Compact 2-Tier x 5-Column Card Back Table (Fits iPhone 17 Pro 393px-430px) */
+    .flash-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .flash-table th,
+    .flash-table td {
+      border: 1px solid #CBD5E1;
+      padding: 5px 3px;
+      vertical-align: middle;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .flash-table th {
+      background-color: #E8F0FE;
+      color: #1B365D;
+      font-weight: 700;
+      font-size: 9.5px;
+      line-height: 1.15;
+      text-align: left;
+    }
+
+    .flash-table td {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: left;
+    }
+
+    @media (min-width: 460px) {
+      .flash-table th {
+        font-size: 11.5px;
+        padding: 7px 6px;
+      }
+      .flash-table td {
+        font-size: 13px;
+        padding: 8px 6px;
+      }
+    }
+
+    .tap-scale:active {
+      transform: scale(0.97);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pb-safe { padding-bottom: calc(14px + var(--sab)); }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-start sm:py-4">
+
+  <!-- Main Mobile Shell -->
+  <div class="w-full max-w-[680px] min-h-screen sm:min-h-[840px] sm:rounded-[30px] sm:shadow-2xl sm:border sm:border-slate-200/80 bg-cream flex flex-col overflow-hidden">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3.5 pt-3 pb-2.5 sticky top-0 z-20 space-y-2.5">
+      <!-- Top Row: Title, Count, Streak, Quick Actions -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-navy text-white flex items-center justify-center shadow-soft shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm sm:text-base font-extrabold text-navy tracking-tight truncate">Svenska Verb-Kort</h1>
+              <span id="total-verbs-badge" class="text-[10px] font-bold bg-skysoft text-navy px-2 py-0.5 rounded-full shrink-0">365 verb</span>
+            </div>
+            <p id="header-subtitle" class="text-[10.5px] font-medium text-slate-500 truncate">10-min Buss-pass • 20 kort</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Streak -->
+          <div class="flex items-center gap-0.5 bg-amberwarm-soft border border-amberwarm/25 px-2 py-1 rounded-full" title="Daglig streak">
+            <span class="text-[11px]">🔥</span>
+            <span id="streak-count" class="text-[11px] font-extrabold text-amber-800">0</span>
+          </div>
+
+          <!-- + Lägg till verb -->
+          <button onclick="openAddVerbModal()" class="tap-scale px-2.5 py-1.5 rounded-xl bg-navy text-white text-[11px] font-bold shadow-soft flex items-center gap-1">
+            <span>+</span><span>Lägg till</span>
+          </button>
+
+          <!-- Hantera / CSV -->
+          <button onclick="openManageModal()" class="tap-scale px-2.5 py-1.5 rounded-xl bg-skysoft text-navy border border-navy/15 text-[11px] font-bold">
+            Hantera / CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Study Mode Bar -->
+      <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="setSessionMode('commute')" id="mode-commute" class="tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold transition bg-navy text-white">
+            🚌 10-min Buss-pass (20)
+          </button>
+          <button onclick="setSessionMode('all')" id="mode-all" class="tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold transition bg-slate-100 text-slate-600">
+            📚 Alla filtrerade
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="toggleShuffle()" id="btn-shuffle" class="tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-slate-200 bg-white text-slate-600" title="Blanda ordning">
+            🔀 Blanda
+          </button>
+          <button onclick="toggleHideEnglish()" id="btn-hide-eng" class="tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-slate-200 bg-white text-slate-600" title="Dölj engelska på framsidan">
+            🇬🇧 Synlig
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Filter Bar + Quick Search -->
+      <div class="grid grid-cols-3 gap-1.5">
+        <select id="filter-level" onchange="onFilterChange()" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-semibold text-navy focus:outline-none focus:border-navy">
+          <option value="Alla">Nivå: Alla</option>
+          <option value="A1">Nivå: A1</option>
+          <option value="A2">Nivå: A2</option>
+          <option value="B">Nivå: B</option>
+          <option value="C1">Nivå: C1</option>
+          <option value="Egna">Nivå: Egna</option>
+        </select>
+
+        <select id="filter-vg" onchange="onFilterChange()" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-semibold text-navy focus:outline-none focus:border-navy">
+          <option value="Alla">Grupp: Alla</option>
+          <option value="1">Grupp 1</option>
+          <option value="2a">Grupp 2a</option>
+          <option value="2b">Grupp 2b</option>
+          <option value="3">Grupp 3</option>
+          <option value="4a">Grupp 4a</option>
+          <option value="4b">Grupp 4b</option>
+        </select>
+
+        <select id="filter-status" onchange="onFilterChange()" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-semibold text-navy focus:outline-none focus:border-navy">
+          <option value="Alla">Status: Alla</option>
+          <option value="Nya">Nya</option>
+          <option value="Att repetera">Att repetera</option>
+          <option value="Kan den">Kan den</option>
+        </select>
+      </div>
+
+      <div class="relative">
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+        </svg>
+        <input id="quick-search" type="text" oninput="onFilterChange()" placeholder="Sök infinitiv eller engelska (t.ex. betala, pay)..."
+          class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-8 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-navy" />
+        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN FLASHCARD STAGE ==================== -->
+    <main class="flex-1 flex flex-col justify-between px-3.5 sm:px-6 pt-3 pb-safe">
+
+      <!-- Session Progress Bar -->
+      <div class="mb-2.5">
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1 px-0.5">
+          <span id="progress-label">Kort 1 av 20</span>
+          <span id="mastered-label" class="text-sage font-bold">0 behärskade</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-navy rounded-full transition-all duration-300" style="width: 5%"></div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 bg-white rounded-3xl shadow-card border border-slate-100 my-3">
+        <div class="text-4xl mb-2">🗂️</div>
+        <h2 class="text-base font-extrabold text-navy mb-1">Inga verb matchar filtret</h2>
+        <p class="text-xs text-slate-500 mb-4 max-w-[260px]">Prova att rensa sökningen eller återställa dina filter.</p>
+        <button onclick="resetAllFilters()" class="tap-scale px-5 py-2.5 bg-navy text-white text-xs font-bold rounded-2xl">
+          Återställ filter
+        </button>
+      </div>
+
+      <!-- Session Complete State -->
+      <div id="complete-state" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 bg-white rounded-3xl shadow-card border border-slate-100 my-3">
+        <div class="w-14 h-14 rounded-2xl bg-sage-soft text-sage flex items-center justify-center text-3xl mb-3">🚌</div>
+        <h2 class="text-xl font-extrabold text-navy mb-1">Passet avklarat!</h2>
+        <p id="complete-summary" class="text-xs text-slate-500 mb-5 max-w-[280px]">Grymt jobbat på bussen! Vill du köra en ny omgång?</p>
+        <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-[300px]">
+          <button onclick="restartSession()" class="tap-scale flex-1 py-3 bg-navy text-white text-xs font-bold rounded-2xl shadow-soft">
+            Kör ett pass till
+          </button>
+          <button onclick="practiceRepeatCards()" id="complete-repeat-btn" class="hidden tap-scale flex-1 py-3 bg-coral text-white text-xs font-bold rounded-2xl">
+            Öva "Att repetera"
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Flip Card Stage (Supports Touch Swipe Left/Right) -->
+      <div id="card-stage" class="flex-1 flex flex-col justify-center perspective-1200 my-1">
+        <div id="flashcard-inner" class="card-inner min-h-[345px] sm:min-h-[375px] cursor-pointer" onclick="handleCardClick(event)">
+
+          <!-- ==================== CARD FRONT ==================== -->
+          <div class="card-face absolute inset-0 bg-white rounded-3xl shadow-card border border-slate-200/70 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span id="front-level-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-skysoft text-navy">A1</span>
+                <span id="front-status-pill" class="hidden text-[10.5px] font-bold px-2 py-0.5 rounded-full"></span>
+              </div>
+
+              <span id="front-counter" class="text-xs font-bold text-slate-400">1 / 20</span>
+
+              <button onclick="speakCurrentVerb(event)" class="tap-scale w-10 h-10 rounded-full bg-skysoft hover:bg-skyheader text-navy flex items-center justify-center transition border border-navy/10" title="Lyssna på svenskt uttal" aria-label="Lyssna">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="text-center my-auto py-3">
+              <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-1">Infinitiv</p>
+              <h2 id="front-infinitiv" class="text-4xl sm:text-5xl font-extrabold text-navy tracking-tight break-words">betala</h2>
+              <p id="front-english" class="text-base font-medium text-slate-500 mt-2">to pay</p>
+
+              <!-- Hint Diagram Reveal -->
+              <div id="front-hint-box" class="hidden mt-4 pt-3.5 border-t border-slate-100 flex flex-col items-center">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Verbgrupp-mönster</span>
+                <div id="front-hint-diagram" class="vg-large"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <button id="hint-toggle-btn" onclick="toggleFrontHint(event)" class="tap-scale px-3 py-2 rounded-xl bg-amberwarm-soft text-amber-900 border border-amberwarm/25 text-xs font-bold flex items-center gap-1.5">
+                <span>💡</span>
+                <span>Ledtråd: Visa verbgrupp</span>
+              </button>
+              <span class="text-[11px] font-semibold text-slate-400">Tryck för att vända ↻</span>
+            </div>
+          </div>
+
+          <!-- ==================== CARD BACK (EXACT 2-TIER x 5-COLUMN LAYOUT) ==================== -->
+          <div class="card-face card-back absolute inset-0 bg-white rounded-3xl shadow-card border border-slate-200/70 p-2.5 sm:p-4 flex flex-col justify-between">
+            <!-- Top Banner: English Translation + Audio + Edit -->
+            <div class="flex items-center justify-between gap-2 bg-skysoft/70 border border-navy/10 rounded-2xl px-3 py-2 mb-2">
+              <div class="min-w-0">
+                <span id="back-level-badge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-navy text-white mr-1.5">A1</span>
+                <span id="back-english-banner" class="text-xs sm:text-sm font-bold text-navy truncate">to pay</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="speakCurrentVerb(event)" class="tap-scale px-2.5 py-1 rounded-full bg-white text-navy text-[11px] font-bold border border-navy/15 flex items-center gap-1">
+                  🔊 Lyssna
+                </button>
+                <button onclick="editCurrentVerb(event)" class="tap-scale w-7 h-7 rounded-full bg-white text-slate-500 hover:text-navy border border-slate-200 flex items-center justify-center text-xs" title="Redigera verb">
+                  ✎
+                </button>
+              </div>
+            </div>
+
+            <!-- Exact 2-Tier × 5-Column Conjugation & Perfekt Particip Grid -->
+            <div class="my-auto rounded-xl border border-slate-300 overflow-hidden">
+              <table class="flash-table">
+                <colgroup>
+                  <col style="width: 19%;" />
+                  <col style="width: 23%;" />
+                  <col style="width: 19%;" />
+                  <col style="width: 19%;" />
+                  <col style="width: 20%;" />
+                </colgroup>
+                <tbody>
+                  <!-- Row 1: Top Headers -->
+                  <tr>
+                    <th>Infinitiv</th>
+                    <th>Verbgrupp</th>
+                    <th>Presens</th>
+                    <th>Preteritum</th>
+                    <th>Supinum</th>
+                  </tr>
+                  <!-- Row 2: Top Values (Verbgrupp Diagram spans Rows 2-3) -->
+                  <tr>
+                    <td id="back-infinitiv" class="font-bold text-navy"></td>
+                    <td id="back-vg-diagram" rowspan="2" class="!text-center !p-1 bg-skysoft/25"></td>
+                    <td id="back-presens"></td>
+                    <td id="back-preteritum"></td>
+                    <td id="back-supinum" class="font-bold text-navy"></td>
+                  </tr>
+                  <!-- Row 3: Second Header Tier -->
+                  <tr>
+                    <th>Imperativ</th>
+                    <!-- Verbgrupp diagram spans here -->
+                    <th>Perfekt Particip (En-form)</th>
+                    <th>Perfekt Particip (Ett-form)</th>
+                    <th>Perfekt Particip (Plural / Bestämd)</th>
+                  </tr>
+                  <!-- Row 4: Second Values Tier -->
+                  <tr>
+                    <td id="back-imperativ"></td>
+                    <td id="back-vg-sublabel" class="!text-center !text-[10px] !font-semibold text-slate-500 bg-slate-50/70"></td>
+                    <td id="back-pp-en" class="font-bold text-navy"></td>
+                    <td id="back-pp-ett" class="font-bold text-navy"></td>
+                    <td id="back-pp-pl" class="font-bold text-navy"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex items-center justify-between pt-1.5 px-1">
+              <span id="back-no-pp-note" class="hidden text-[10.5px] font-semibold text-slate-500">ℹ️ Saknar fristående perfekt particip</span>
+              <span class="text-[10.5px] font-semibold text-slate-400 ml-auto">Tryck för att vända ↻</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================== BOTTOM THUMB CONTROLS ==================== -->
+      <div id="controls-area" class="pt-2.5 space-y-2">
+        <!-- SRS Rating Buttons (Visible when flipped) -->
+        <div id="rating-bar" class="hidden grid grid-cols-3 gap-2">
+          <button onclick="rateCard('again')" class="tap-scale min-h-[52px] rounded-2xl bg-coral-soft border border-coral/30 text-coral font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center">
+            <span>Igen</span>
+            <span class="text-[10px] font-medium opacity-80">Öva snart igen</span>
+          </button>
+          <button onclick="rateCard('hard')" class="tap-scale min-h-[52px] rounded-2xl bg-amberwarm-soft border border-amberwarm/30 text-amber-800 font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center">
+            <span>Osäker</span>
+            <span class="text-[10px] font-medium opacity-80">Att repetera</span>
+          </button>
+          <button onclick="rateCard('good')" class="tap-scale min-h-[52px] rounded-2xl bg-sage text-white font-extrabold text-xs sm:text-sm shadow-soft flex flex-col items-center justify-center">
+            <span>Kan den!</span>
+            <span class="text-[10px] font-medium text-emerald-100">Behärskad ✓</span>
+          </button>
+        </div>
+
+        <!-- Front Navigation -->
+        <div id="nav-bar" class="flex items-center gap-2">
+          <button onclick="prevCard()" class="tap-scale w-14 min-h-[52px] rounded-2xl bg-white border border-slate-200 text-slate-600 font-bold flex items-center justify-center shadow-soft" aria-label="Föregående">
+            ←
+          </button>
+          <button onclick="flipCard()" class="tap-scale flex-1 min-h-[52px] rounded-2xl bg-navy text-white font-extrabold text-sm sm:text-base shadow-soft">
+            Vänd kortet
+          </button>
+          <button onclick="nextCard()" class="tap-scale w-14 min-h-[52px] rounded-2xl bg-white border border-slate-200 text-slate-600 font-bold flex items-center justify-center shadow-soft" aria-label="Nästa">
+            →
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL 1: ADD / EDIT VERB ==================== -->
+  <div id="add-verb-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+        <h2 id="add-modal-title" class="text-base font-extrabold text-navy">+ Lägg till nytt verb</h2>
+        <button onclick="closeAddVerbModal()" class="tap-scale w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <form id="verb-form" onsubmit="saveVerbForm(event)" class="overflow-y-auto px-5 py-4 space-y-3 text-xs">
+        <input type="hidden" id="vf-edit-index" value="-1" />
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Infinitiv *</label>
+            <input id="vf-inf" required type="text" placeholder="t.ex. grilla" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-navy" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">English Translation</label>
+            <input id="vf-en" type="text" placeholder="t.ex. to grill" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-navy" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Verbgrupp *</label>
+            <input id="vf-vg" required list="vg-suggestions" type="text" placeholder="1, 2a, 2b, 3, 4a, 4b..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-navy" />
+            <datalist id="vg-suggestions">
+              <option value="1."></option>
+              <option value="2a"></option>
+              <option value="2b"></option>
+              <option value="3."></option>
+              <option value="4a"></option>
+              <option value="4b"></option>
+              <option value="4 (i-e-i)"></option>
+              <option value="4 (i-a-u)"></option>
+              <option value="4 (oregelbundna)"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Nivå</label>
+            <select id="vf-lvl" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold bg-white focus:outline-none focus:border-navy">
+              <option value="Egen">Egen</option>
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B">B</option>
+              <option value="C1">C1</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Presens</label>
+            <input id="vf-pres" type="text" placeholder="grillar" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-navy" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Preteritum</label>
+            <input id="vf-pret" type="text" placeholder="grillade" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-navy" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Supinum *</label>
+            <input id="vf-sup" required type="text" placeholder="grillat" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-navy" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Imperativ</label>
+            <input id="vf-imp" type="text" placeholder="grilla" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-navy" />
+          </div>
+        </div>
+
+        <!-- Auto-fyll particip helper -->
+        <div class="bg-skysoft/70 border border-navy/15 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-navy">Perfekt Particip</span>
+            <button type="button" onclick="autoFillParticip()" class="tap-scale px-3 py-1.5 rounded-xl bg-amberwarm text-white font-bold text-[11px] shadow-xs">
+              ✨ Auto-fyll particip
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">En-form</label>
+              <input id="vf-ppen" type="text" placeholder="grillad" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:border-navy" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Ett-form</label>
+              <input id="vf-ppett" type="text" placeholder="grillat" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:border-navy" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Plural / Best.</label>
+              <input id="vf-pppl" type="text" placeholder="grillade" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:border-navy" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeAddVerbModal()" class="tap-scale flex-1 py-3 bg-slate-100 text-slate-700 font-bold rounded-2xl">Avbryt</button>
+          <button type="submit" class="tap-scale flex-1 py-3 bg-navy text-white font-extrabold rounded-2xl shadow-soft">Spara verb</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: HANTERA / CSV ==================== -->
+  <div id="manage-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-[520px] rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-extrabold text-navy">Hantera verb & CSV</h2>
+          <p id="manage-count-sub" class="text-[11px] text-slate-500">365 verb sparade lokalt</p>
+        </div>
+        <button onclick="closeManageModal()" class="tap-scale w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3 border-b border-slate-100 bg-slate-50/70">
+        <!-- CSV Import & Export Buttons -->
+        <div class="grid grid-cols-2 gap-2">
+          <input id="csv-file-input" type="file" accept=".csv,text/csv" onchange="handleCSVImport(event)" class="hidden" />
+          <button onclick="document.getElementById('csv-file-input').click()" class="tap-scale py-2.5 px-3 bg-navy text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+            <span>📂</span><span>Importera CSV (lägg till)</span>
+          </button>
+          <button onclick="exportDeckCSV()" class="tap-scale py-2.5 px-3 bg-white border border-navy/20 text-navy text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+            <span>⬇️</span><span>Exportera CSV</span>
+          </button>
+        </div>
+
+        <!-- Search in Manager -->
+        <input id="manage-search" type="text" oninput="renderManageList()" placeholder="Sök i alla verb för att redigera eller ta bort..."
+          class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-navy" />
+      </div>
+
+      <!-- Scrollable Verb List -->
+      <div id="manage-list" class="flex-1 overflow-y-auto px-4 py-2 divide-y divide-slate-100 min-h-[200px]"></div>
+
+      <!-- Footer -->
+      <div class="p-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
+        <button onclick="requestResetProgress()" class="text-[11px] font-bold text-coral hover:underline">Nollställ framgång</button>
+        <button onclick="closeManageModal()" class="tap-scale px-5 py-2 bg-navy text-white text-xs font-bold rounded-xl">Stäng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-APP CONFIRMATION MODAL ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[60] flex items-center justify-center p-5">
+    <div class="bg-white rounded-3xl max-w-[330px] w-full p-5 shadow-2xl space-y-3">
+      <h3 id="confirm-title" class="text-base font-extrabold text-navy">Bekräfta</h3>
+      <p id="confirm-body" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeConfirmModal()" class="tap-scale flex-1 py-2.5 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl">Avbryt</button>
+        <button id="confirm-ok-btn" class="tap-scale flex-1 py-2.5 bg-coral text-white font-bold text-xs rounded-xl">Ja</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-navy text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg z-[70]"></div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    /* =========================================================================
+       1. COMPLETE VERIFIED 365-VERB DATASET (Pipe-delimited)
+       Format: Infinitiv|Verbgrupp|Presens|Preteritum|Supinum|Imperativ|EnForm|EttForm|PluralForm|English|Niva
+       ========================================================================= */
+    const RAW_VERBS_DATA = `anteckna|1.|antecknar|antecknade|antecknat|anteckna|antecknad|antecknat|antecknade|to take notes|A1
+använda|2a|använder|använde|använt|använd|använd|använt|använda|to use|A1
+arbeta|1.|arbetar|arbetade|arbetat|arbeta|arbetad|arbetat|arbetade|to work|A1
+bada|1.|badar|badade|badat|bada|badad|badat|badade|to bathe / swim|A1
+be|4 (oregelbundna)|ber|bad|bett|be|bedd|bett|bedda|to ask / pray|A1
+behöva|2a|behöver|behövde|behövt|behöv|behövd|behövt|behövda|to need|A1
+berätta|1.|berättar|berättade|berättat|berätta|berättad|berättat|berättade|to tell|A1
+betala|1.|betalar|betalade|betalat|betala|betalad|betalat|betalade|to pay|A1
+bli|4 (i-e-i)|blir|blev|blivit|bli|bliven|blivet|blivna|to become|A1
+bo|3.|bor|bodde|bott|bo|bodd|bott|bodda|to live / reside|A1
+bruka|1.|brukar|brukade|brukat|bruka|brukad|brukat|brukade|to usually do / cultivate|A1
+bygga|2a|bygger|byggde|byggt|bygg|byggd|byggt|byggda|to build|A1
+bädda|1.|bäddar|bäddade|bäddat|bädda|bäddad|bäddat|bäddade|to make the bed|A1
+börja|1.|börjar|började|börjat|börja|börjad|börjat|började|to begin / start|A1
+dansa|1.|dansar|dansade|dansat|dansa|dansad|dansat|dansade|to dance|A1
+diska|1.|diskar|diskade|diskat|diska|diskad|diskat|diskade|to wash dishes|A1
+dricka|4 (i-a-u)|dricker|drack|druckit|drick|drucken|drucket|druckna|to drink|A1
+duscha|1.|duschar|duschade|duschat|duscha|duschad|duschat|duschade|to shower|A1
+fika|1.|fikar|fikade|fikat|fika|fikad|fikat|fikade|to have coffee & pastry|A1
+finnas|4 (i-a-u)|finns|fanns|funnits|finns|-|-|-|to exist / be found|A1
+flyga|4 (y-ö-u)|flyger|flög|flugit|flyg|flugen|fluget|flugna|to fly|A1
+flytta|1.|flyttar|flyttade|flyttat|flytta|flyttad|flyttat|flyttade|to move|A1
+fortsätta|4 (oregelbundna)|fortsätter|fortsatte|fortsatt|fortsätt|fortsatt|fortsatt|fortsatta|to continue|A1
+frysa|4 (y-ö-u)|fryser|frös|frusit|frys|frusen|fruset|frusna|to freeze / be cold|A1
+fråga|1.|frågar|frågade|frågat|fråga|frågad|frågat|frågade|to ask|A1
+få|4 (oregelbundna)|får|fick|fått|få|—|—|—|to get / receive / may|A1
+förklara|1.|förklarar|förklarade|förklarat|förklara|förklarad|förklarat|förklarade|to explain|A1
+förstå|4 (oregelbundna)|förstår|förstod|förstått|förstå|förstådd|förstått|förstådda|to understand|A1
+gilla|1.|gillar|gillade|gillat|gilla|gillad|gillat|gillade|to like|A1
+gissa|1.|gissar|gissade|gissat|gissa|gissad|gissat|gissade|to guess|A1
+gråta|4 (oregelbundna)|gråter|grät|gråtit|gråt|gråten|gråtet|gråtna|to cry|A1
+gå|4 (oregelbundna)|går|gick|gått|gå|gången|gånget|gångna|to walk / go|A1
+göra|4 (oregelbundna)|gör|gjorde|gjort|gör|gjord|gjort|gjorda|to do / make|A1
+ha|4 (oregelbundna)|har|hade|haft|ha|—|—|—|to have|A1
+handla|1.|handlar|handlade|handlat|handla|handlad|handlat|handlade|to shop / act|A1
+hämta|1.|hämtar|hämtade|hämtat|hämta|hämtad|hämtat|hämtade|to fetch / pick up|A1
+höra|2a (spec)|hör|hörde|hört|hör|hörd|hört|hörda|to hear|A1
+jobba|1.|jobbar|jobbade|jobbat|jobba|jobbad|jobbat|jobbade|to work|A1
+kunna|4 (oregelbundna)|kan|kunde|kunnat|kan|—|—|—|to be able to / can|A1
+klä|3.|klär|klädde|klätt|klä|klädd|klätt|klädda|to dress|A1
+komma|4 (oregelbundna)|kommer|kom|kommit|kom|kommen|kommet|komna|to come|A1
+kombinera|1.|kombinerar|kombinerade|kombinerat|kombinera|kombinerad|kombinerat|kombinerade|to combine|A1
+komplettera|1.|kompletterar|kompletterade|kompletterat|komplettera|kompletterad|kompletterat|kompletterade|to supplement / complete|A1
+krama|1.|kramar|kramade|kramat|krama|kramad|kramat|kramade|to hug|A1
+känna|2a|känner|kände|känt|känn|känd|känt|kända|to feel / know|A1
+köpa|2b|köper|köpte|köpt|köp|köpt|köpt|köpta|to buy|A1
+köra|2a (spec)|kör|körde|kört|kör|körd|kört|körda|to drive|A1
+laga|1.|lagar|lagade|lagat|laga|lagad|lagat|lagade|to cook / repair|A1
+le|4 (oregelbundna)|ler|log|lett|le|—|—|—|to smile|A1
+leka|2b|leker|lekte|lekt|lek|lekt|lekt|lekta|to play (children/games)|A1
+leva|2a|lever|levde|levt|lev|levd|levt|levda|to live / be alive|A1
+lyssna|1.|lyssnar|lyssnade|lyssnat|lyssna|lyssnad|lyssnat|lyssnade|to listen|A1
+lära|2a (spec)|lär|lärde|lärt|lär|lärd|lärt|lärda|to learn / teach|A1
+läsa|2b|läser|läste|läst|läs|läst|läst|lästa|to read|A1
+markera|1.|markerar|markerade|markerat|markera|markerad|markerat|markerade|to mark / highlight|A1
+mejla|1.|mejlar|mejlade|mejlat|mejla|mejlad|mejlat|mejlade|to email|A1
+må|3.|mår|mådde|mått|må|—|—|—|to feel (health/well-being)|A1
+orka|1.|orkar|orkade|orkat|orka|—|—|—|to have the energy to|A1
+parkera|1.|parkerar|parkerade|parkerat|parkera|parkerad|parkerat|parkerade|to park|A1
+prata|1.|pratar|pratade|pratat|prata|pratad|pratat|pratade|to talk / chat|A1
+promenera|1.|promenerar|promenerade|promenerat|promenera|promenerad|promenerat|promenerade|to walk / stroll|A1
+ringa|2a|ringer|ringde|ringt|ring|ringd|ringt|ringda|to call / ring|A1
+ropa|1.|ropar|ropade|ropat|ropa|ropad|ropat|ropade|to shout / call out|A1
+räkna|1.|räknar|räknade|räknat|räkna|räknad|räknat|räknade|to count / calculate|A1
+röka|2b|röker|rökte|rökt|rök|rökt|rökt|rökta|to smoke|A1
+se|4 (oregelbundna)|ser|såg|sett|se|sedd|sett|sedda|to see|A1
+separera|1.|separerar|separerade|separerat|separera|separerad|separerat|separerade|to separate|A1
+sitta|4 (i-a-u)|sitter|satt|suttit|sitt|sutten|suttet|suttna|to sit|A1
+sjunga|4 (u-ö-u)|sjunger|sjöng|sjungit|sjung|sjungen|sjunget|sjungna|to sing|A1
+skilja (sig)|2a|skiljer (sig)|skiljde (sig)|skiljt (sig)|skilj (sig)|skild|skilt|skilda|to divorce / separate|A1
+skrika|4 (i-e-i)|skriker|skrek|skrikit|skrik|skriken|skriket|skrikna|to scream / shout|A1
+skriva|4 (i-e-i)|skriver|skrev|skrivit|skriv|skriven|skrivet|skrivna|to write|A1
+slappa|1.|slappar|slappade|slappat|slappa|—|—|—|to relax / chill|A1
+sluta|1.|slutar|slutade|slutat|sluta|slutad|slutat|slutade|to stop / finish|A1
+släcka|2b|släcker|släckte|släckt|släck|släckt|släckt|släckta|to turn off / extinguish|A1
+smaka|1.|smakar|smakade|smakat|smaka|smakad|smakat|smakade|to taste|A1
+somna|1.|somnar|somnade|somnat|somna|somnad|somnat|somnade|to fall asleep|A1
+sova|4 (o-o-o)|sover|sov|sovit|sov|—|—|—|to sleep|A1
+spela|1.|spelar|spelade|spelat|spela|spelad|spelat|spelade|to play (music/sports/games)|A1
+springa|4 (i-a-u)|springer|sprang|sprungit|spring|sprungen|sprunget|sprungna|to run|A1
+stanna|1.|stannar|stannade|stannat|stanna|stannad|stannat|stannade|to stop / stay|A1
+stava|1.|stavar|stavade|stavat|stava|stavad|stavat|stavade|to spell|A1
+studera|1.|studerar|studerade|studerat|studera|studerad|studerat|studerade|to study|A1
+stå|4 (oregelbundna)|står|stod|stått|stå|—|—|—|to stand|A1
+städa|1.|städar|städade|städat|städa|städad|städat|städade|to clean|A1
+stänga|2a|stänger|stängde|stängt|stäng|stängd|stängt|stängda|to close|A1
+surfa|1.|surfar|surfade|surfat|surfa|surfad|surfat|surfade|to surf|A1
+svara|1.|svarar|svarade|svarat|svara|svarad|svarat|svarade|to answer|A1
+säga|4 (oregelbundna)|säger|sa|sagt|säg|sagd|sagt|sagda|to say|A1
+ta|4 (a-o-a)|tar|tog|tagit|ta|tagen|taget|tagna|to take|A1
+tala|1.|talar|talade|talat|tala|talad|talat|talade|to speak|A1
+titta|1.|tittar|tittade|tittat|titta|—|—|—|to look / watch|A1
+tro|3.|tror|trodde|trott|tro|trodd|trott|trodda|to believe / think|A1
+träffa|1.|träffar|träffade|träffat|träffa|träffad|träffat|träffade|to meet|A1
+träna|1.|tränar|tränade|tränat|träna|tränad|tränat|tränade|to train / exercise|A1
+tycka|2b|tycker|tyckte|tyckt|tyck|—|—|—|to think (opinion)|A1
+tänka|2b|tänker|tänkte|tänkt|tänk|tänkt|tänkt|tänkta|to think|A1
+tävla|1.|tävlar|tävlade|tävlat|tävla|tävlad|tävlat|tävlade|to compete|A1
+uttala|1.|uttalar|uttalade|uttalat|uttala|uttalad|uttalat|uttalade|to pronounce|A1
+vakna|1.|vaknar|vaknade|vaknat|vakna|vaknad|vaknat|vaknade|to wake up|A1
+vara|4 (oregelbundna)|är|var|varit|var|—|—|—|to be|A1
+veta|4 (oregelbundna)|vet|visste|vetat|vet|—|—|—|to know (facts)|A1
+vilja|4 (oregelbundna)|vill|ville|velat|vill|—|—|—|to want|A1
+vinna|4 (i-a-u)|vinner|vann|vunnit|vinn|vunnen|vunnet|vunna|to win|A1
+vänta|1.|väntar|väntade|väntat|vänta|väntad|väntat|väntade|to wait|A1
+växa|2b|växer|växte|växt|väx|vuxen|vuxet|vuxna|to grow|A1
+åka|2b|åker|åkte|åkt|åk|åkt|åkt|åkta|to go / travel (by vehicle)|A1
+äta|4 (ä-å-ä)|äter|åt|ätit|ät|äten|ätet|ätna|to eat|A1
+öppna|1.|öppnar|öppnade|öppnat|öppna|öppnad|öppnat|öppnade|to open|A1
+anmäla|2a|anmäler|anmälde|anmält|anmäl|anmäld|anmält|anmälda|to register / report|A2
+anse|4 (oregelbundna)|anser|ansåg|ansett|anse|ansedd|ansett|ansedda|to consider / regard|A2
+avbryta|4 (y-ö-u)|avbryter|avbröt|avbrutit|avbryt|avbruten|avbrutet|avbrutna|to interrupt / cancel|A2
+beskriva|4 (i-e-i)|beskriver|beskrev|beskrivit|beskriv|beskriven|beskrivet|beskrivna|to describe|A2
+beställa|2a|beställer|beställde|beställt|beställ|beställd|beställt|beställda|to order|A2
+besöka|2b|besöker|besökte|besökt|besök|besökt|besökt|besökta|to visit|A2
+binda|4 (i-a-u)|binder|band|bundit|bind|bunden|bundet|bundna|to tie / bind|A2
+bita|4 (i-e-i)|biter|bet|bitit|bit|biten|bitet|bitna|to bite|A2
+bjuda|4 (u-ö-u)|bjuder|bjöd|bjudit|bjud|bjuden|bjudet|bjudna|to offer / invite|A2
+blinka|1.|blinkar|blinkade|blinkat|blinka|blinkad|blinkat|blinkade|to blink / flash|A2
+blåsa|2b|blåser|blåste|blåst|blås|blåst|blåst|blåsta|to blow|A2
+boka|1.|bokar|bokade|bokat|boka|bokad|bokat|bokade|to book / reserve|A2
+bosätta (sig)|4 (oregelbundna)|bosätter|bosatte|bosatt|bosätt|bosatt|bosatt|bosatta|to settle down|A2
+brinna|4 (i-a-u)|brinner|brann|brunnit|brinn|brunnen|brunnet|brunna|to burn|A2
+bryta|4 (y-ö-u)|bryter|bröt|brutit|bryt|bruten|brutet|brutna|to break|A2
+byta|2b/4|byter|bytte/böt|bytt|byt|bytt|bytt|bytta|to change / exchange|A2
+bära|4 (ä-a-u)|bär|bar|burit|bär|buren|buret|burna|to carry / wear|A2
+böja|2a|böjer|böjde|böjt|böj|böjd|böjt|böjda|to bend / inflect|A2
+cykla|1.|cyklar|cyklade|cyklat|cykla|cyklad|cyklat|cyklade|to cycle / bike|A2
+dammsuga|4 (u-ö-u)|dammsuger|dammsög|dammsugit|dammsug|dammsugen|dammsuget|dammsugna|to vacuum|A2
+deklarera|1.|deklarerar|deklarerade|deklarerat|deklarera|deklarerad|deklarerat|deklarerade|to declare (taxes)|A2
+dela|1.|delar|delade|delat|dela|delad|delat|delade|to share / divide|A2
+delta|4 (a-o-a)|deltar|deltog|deltagit|delta|—|—|—|to participate|A2
+diskutera|1.|diskuterar|diskuterade|diskuterat|diskutera|diskuterad|diskuterat|diskuterade|to discuss|A2
+dra|4 (a-o-a)|drar|drog|dragit|dra|dragen|draget|dragna|to pull / draw|A2
+driva|4 (i-e-i)|driver|drev|drivit|driv|driven|drivet|drivna|to drive / run / drift|A2
+drömma|2a|drömmer|drömde|drömt|dröm|drömd|drömt|drömda|to dream|A2
+dö|4 (oregelbundna)|dör|dog|dött|dö|död|dött|döda|to die|A2
+erbjuda|4 (u-ö-u)|erbjuder|erbjöd|erbjudit|erbjud|erbjuden|erbjudet|erbjudna|to offer|A2
+ersätta|4 (oregelbundna)|ersätter|ersatte|ersatt|ersätt|ersatt|ersatt|ersatta|to replace / compensate|A2
+falla|4 (a-ö-a)|faller|föll|fallit|fall|fallen|fallet|fallna|to fall|A2
+fara|4 (a-o-a)|far|for|farit|far|faren|faret|farna|to go / travel|A2
+fiska|1.|fiskar|fiskade|fiskat|fiska|fiskad|fiskat|fiskade|to fish|A2
+fly|3.|flyr|flydde|flytt|fly|flydd|flytt|flydda|to flee / escape|A2
+flyta|4 (y-ö-u)|flyter|flöt|flutit|flyt|fluten|flutet|flutna|to float / flow|A2
+fylla|2a|fyller|fyllde|fyllt|fyll|fylld|fyllt|fyllda|to fill|A2
+föda|2a|föder|födde|fött|föd|född|fött|födda|to give birth / feed|A2
+följa|2a|följer|följde|följt|följ|följd|följt|följda|to follow|A2
+föreslå|4 (å-o-a)|föreslår|föreslog|föreslagit|föreslå|föreslagen|föreslaget|föreslagna|to suggest / propose|A2
+förlora|1.|förlorar|förlorade|förlorat|förlora|förlorad|förlorat|förlorade|to lose|A2
+förlåta|4 (å-ä-å)|förlåter|förlät|förlåtit|förlåt|förlåten|förlåtet|förlåtna|to forgive|A2
+försvinna|4 (i-a-u)|försvinner|försvann|försvunnit|försvinn|försvunnen|försvunnet|försvunna|to disappear|A2
+ge|4 (oregelbundna)|ger|gav|gett|ge|given|givet|givna|to give|A2
+glädja|4 (oregelbundna)|glädjer|gladde|glatt|glädj|gladd|glatt|gladda|to please / make happy|A2
+gratulera|1.|gratulerar|gratulerade|gratulerat|gratulera|gratulerad|gratulerat|gratulerade|to congratulate|A2
+gräla|1.|grälar|grälade|grälat|gräla|—|—|—|to argue / quarrel|A2
+hantera|1.|hanterar|hanterade|hanterat|hantera|hanterad|hanterat|hanterade|to handle / manage|A2
+heta|4 (oregelbundna)|heter|hette|hetat|het|—|—|—|to be called / named|A2
+hinna|4 (i-a-u)|hinner|hann|hunnit|hinn|hunnen|hunnet|hunna|to have time / manage|A2
+hjälpa|2b|hjälper|hjälpte|hjälpt|hjälp|hjälpt|hjälpt|hjälpta|to help|A2
+hoppa|1.|hoppar|hoppade|hoppat|hoppa|hoppad|hoppat|hoppade|to jump|A2
+hosta|1.|hostar|hostade|hostat|hosta|hostad|hostat|hostade|to cough|A2
+hyra|2a (spec)|hyr|hyrde|hyrt|hyr|hyrd|hyrt|hyrda|to rent|A2
+hålla|4 (å-ö-å)|håller|höll|hållit|håll|hållen|hållet|hållna|to hold / keep|A2
+hända|2a|händer|hände|hänt|händ|—|—|—|to happen|A2
+innehålla|4 (å-ö-å)|innehåller|innehöll|innehållit|innehåll|innehållen|innehållet|innehållna|to contain|A2
+inse|4 (oregelbundna)|inser|insåg|insett|inse|insedd|insett|insedda|to realize|A2
+kasta|1.|kastar|kastade|kastat|kasta|kastad|kastat|kastade|to throw|A2
+klippa|2b|klipper|klippte|klippt|klipp|klippt|klippt|klippta|to cut (with scissors)|A2
+kliva|4 (i-e-i)|kliver|klev|klivit|kliv|kliven|klivet|klivna|to step / climb|A2
+koka|1.|kokar|kokade|kokat|koka|kokad / kokt|kokat / kokt|kokade / kokta|to boil / cook|A2
+kosta|1.|kostar|kostade|kostat|kosta|kostad|kostat|kostade|to cost|A2
+lasta|1.|lastar|lastade|lastat|lasta|lastad|lastat|lastade|to load|A2
+ligga|4 (oregelbundna)|ligger|låg|legat|ligg|—|—|—|to lie (down)|A2
+ljuga|4 (u-ö-u)|ljuger|ljög|ljugit|ljug|ljugen|ljuget|ljugna|to lie (tell a lie)|A2
+lukta|1.|luktar|luktade|luktat|lukta|luktad|luktat|luktade|to smell|A2
+lyfta|2b|lyfter|lyfte|lyft|lyft|lyft|lyft|lyfta|to lift|A2
+låta|4 (å-ä-å)|låter|lät|låtit|låt|låten|låtet|låtna|to let / allow / sound|A2
+längta|1.|längtar|längtade|längtat|längta|längtad|längtat|längtade|to long / yearn|A2
+lösa|2b|löser|löste|löst|lös|löst|löst|lösta|to solve / loosen|A2
+meddela|1.|meddelar|meddelade|meddelat|meddela|meddelad|meddelat|meddelade|to inform / announce|A2
+mena|1.|menar|menade|menat|mena|menad|menat|menade|to mean|A2
+mörda|1.|mördar|mördade|mördat|mörda|mördad|mördat|mördade|to murder|A2
+möta|2b|möter|mötte|mött|möt|mött|mött|mötta|to meet|A2
+nå|3.|når|nådde|nått|nå|nådd|nått|nådda|to reach|A2
+organisera|1.|organiserar|organiserade|organiserat|organisera|organiserad|organiserat|organiserade|to organize|A2
+packa|1.|packar|packade|packat|packa|packad|packat|packade|to pack|A2
+passa|1.|passar|passade|passat|passa|passad|passat|passade|to fit / suit / watch over|A2
+planera|1.|planerar|planerade|planerat|planera|planerad|planerat|planerade|to plan|A2
+plocka|1.|plockar|plockade|plockat|plocka|plockad|plockat|plockade|to pick / gather|A2
+posta|1.|postar|postade|postat|posta|postad|postat|postade|to post / mail|A2
+raka|1.|rakar|rakade|rakat|raka|rakad|rakat|rakade|to shave|A2
+rapportera|1|rapporterar|rapporterade|rapporterat|rapportera|rapporterad|rapporterat|rapporterade|to report|A2
+regna|1|regnar|regnade|regnat|regna|regnad|regnat|regnade|to rain|A2
+rengöra|4 (oregelbundna)|rengör|rengjorde|rengjort|rengör|rengjord|rengjort|rengjorda|to clean|A2
+reparera|1|reparerar|reparerade|reparerat|reparera|reparerad|reparerat|reparerade|to repair|A2
+resa|2b|reser|reste|rest|res|rest|rest|resta|to travel / raise|A2
+rida|4 (i-e-i)|rider|red|ridit|rid|riden|ridet|ridna|to ride (horse)|A2
+riva|4 (i-e-i)|river|rev|rivit|riv|riven|rivet|rivna|to tear / grate / demolish|A2
+ro|3|ror|rodde|rott|ro|rodd|rott|rodda|to row|A2
+röra|2a (spec)|rör|rörde|rört|rör|rörd|rört|rörda|to touch / move / stir|A2
+sakna|1|saknar|saknade|saknat|sakna|saknad|saknat|saknade|to miss / lack|A2
+semestra|1|semestrar|semestrade|semestrat|semestra|semestrad|semestrat|semestrade|to vacation|A2
+servera|1|serverar|serverade|serverat|servera|serverad|serverat|serverade|to serve|A2
+sjukanmäla (sig)|2a|sjukanmäler (sig)|sjukanmälde (sig)|sjukanmält (sig)|sjukanmäl (sig)|sjukanmäld|sjukanmält|sjukanmälda|to call in sick|A2
+skära|4 (ä-a-u)|skär|skar|skurit|skär|skuren|skuret|skurna|to cut / slice|A2
+sköta|2b|sköter|skötte|skött|sköt|skött|skött|skötta|to take care of / manage|A2
+slå|4 (å-o-a)|slår|slog|slagit|slå|slagen|slaget|slagna|to hit / beat / strike|A2
+släppa|2b|släpper|släppte|släppt|släpp|släppt|släppt|släppta|to let go / release|A2
+smälla|2a|smäller|smällde|smällt|smäll|smälld|smällt|smällda|to bang / slam|A2
+sno|3|snor|snodde|snott|sno|snodd|snott|snodda|to steal / twist|A2
+snöa|1|snöar|snöade|snöat|snöa|snöad|snöat|snöade|to snow|A2
+sockra|1|sockrar|sockrade|sockrat|sockra|sockrad|sockrat|sockrade|to sugar / sweeten|A2
+spränga|2a|spränger|sprängde|sprängt|spräng|sprängd|sprängt|sprängda|to blow up / blast|A2
+steka|2b|steker|stekte|stekt|stek|stekt|stekt|stekta|to fry / roast|A2
+sticka|4 (i-a-u)|sticker|stack|stuckit|stick|stucken|stucket|stuckna|to knit / prick / sting|A2
+spy|3|spyr|spydde|spytt|spy|spydd|spytt|spydda|to vomit / throw up|A2
+spå|3|spår|spådde|spått|spå|spådd|spått|spådda|to predict / tell fortunes|A2
+stjäla|4 (ä-a-u)|stjäl|stal|stulit|stjäl|stulen|stulet|stulna|to steal|A2
+stryka|4 (y-ö-u)|stryker|strök|strukit|stryk|struken|struket|strukna|to iron / stroke / cross out|A2
+strö|3|strör|strödde|strött|strö|strödd|strött|strödda|to sprinkle / scatter|A2
+ställa|2a|ställer|ställde|ställt|ställ|ställd|ställt|ställda|to put / place (upright)|A2
+suga|4 (u-ö-u)|suger|sög|sugit|sug|sugen|suget|sugna|to suck|A2
+svika|4 (i-e-i)|sviker|svek|svikit|svik|sviken|sviket|svikna|to betray / let down|A2
+svälja|4 (oregelbundna)|sväljer|svalde|svalt|svälj|svald|svalt|svalda|to swallow|A2
+svära|4 (ä-o-u)|svär|svor|svurit|svär|svuren|svuret|svurna|to swear|A2
+sy|3|syr|sydde|sytt|sy|sydd|sytt|sydda|to sew|A2
+sälja|4 (oregelbundna)|säljer|sålde|sålt|sälj|såld|sålt|sålda|to sell|A2
+söka|2b|söker|sökte|sökt|sök|sökt|sökt|sökta|to search / apply|A2
+tacka|1|tackar|tackade|tackat|tacka|tackad|tackat|tackade|to thank|A2
+tjuta|4 (y-ö-u)|tjuter|tjöt|tjutit|tjut|tjuten|tjutet|tjutna|to howl / wail|A2
+trivas|4 (oregelbundna)|trivs|trivdes|trivts|trivs|—|—|—|to thrive / enjoy oneself|A2
+trycka|2b|trycker|tryckte|tryckt|tryck|tryckt|tryckt|tryckta|to press / print|A2
+tvätta|1|tvättar|tvättade|tvättat|tvätta|tvättad|tvättat|tvättade|to wash|A2
+upptäcka|2b|upptäcker|upptäckte|upptäckt|upptäck|upptäckt|upptäckt|upptäckta|to discover|A2
+väcka|2b|väcker|väckte|väckt|väck|väckt|väckt|väckta|to wake (someone) up|A2
+välja|4 (oregelbundna)|väljer|valde|valt|välj|vald|valt|valda|to choose / select|A2
+värka|2b|värker|värkte|värkt|värk|—|—|—|to ache / hurt|A2
+växla|1|växlar|växlade|växlat|växla|växlad|växlat|växlade|to exchange / change (gears/money)|A2
+äga|2a|äger|ägde|ägt|äg|ägd|ägt|ägda|to own|A2
+älska|1|älskar|älskade|älskat|älska|älskad|älskat|älskade|to love|A2
+önska|1|önskar|önskade|önskat|önska|önskad|önskat|önskade|to wish|A2
+översätta|4 (oregelbundna)|översätter|översatte|översatt|översätt|översatt|översatt|översatta|to translate|A2
+ange|4 (oregelbundna)|anger|angav|angivit|ange|angiven|angivet|angivna|to state / indicate / report|B
+angripa|4 (i-e-i)|angriper|angrep|angripit|angrip|angripen|angripet|angripna|to attack|B
+anhålla|4 (å-ö-å)|anhåller|anhöll|anhållit|anhåll|anhållen|anhållet|anhållna|to arrest / detain|B
+avgöra|4 (oregelbundna)|avgör|avgjorde|avgjort|avgör|avgjord|avgjort|avgjorda|to decide / determine|B
+avlida|4 (i-e-i)|avlider|avled|avlidit|avlid|avliden|avlidet|avlidna|to pass away / die|B
+avstå|4 (oregelbundna)|avstår|avstod|avstått|avstå|avstådd|avstått|avstådde|to refrain / abstain / give up|B
+banta|1|bantar|bantade|bantat|banta|bantad|bantat|bantade|to diet / lose weight|B
+befinna (sig)|4 (i-a-u)|befinner|befann|befunnit|befinn|befunnen|befunnet|befunna|to be located / find oneself|B
+begagna|1|begagnar|begagnade|begagnat|begagna|begagnad|begagnat|begagnade|to use / make use of|B
+begå|4 (oregelbundna)|begår|begick|begått|begå|begången|begånget|begångna|to commit (a crime/mistake)|B
+beräkna|1|beräknar|beräknade|beräknat|beräkna|beräknad|beräknat|beräknade|to calculate / estimate|B
+bestiga|4 (i-e-i)|bestiger|besteg|bestigit|bestig|bestigen|bestiget|bestigna|to climb / ascend|B
+bestå|4 (oregelbundna)|består|bestod|bestått|bestå|bestådd|bestått|bestådda|to consist of / pass (exam)|B
+bestämma|2a|bestämmer|bestämde|bestämt|bestäm|bestämd|bestämt|bestämda|to decide / determine|B
+betona|1|betonar|betonade|betonat|betona|betonad|betonat|betonade|to emphasize / stress|B
+bidra|4 (a-o-a)|bidrar|bidrog|bidragit|bidra|—|—|—|to contribute|B
+bilda|1|bildar|bildade|bildat|bilda|bildad|bildat|bildade|to form / create|B
+bre|3|brer|bredde|brett|bre|bredd|brett|bredda|to spread (butter)|B
+brista|4 (i-a-u)|brister|brast|brustit|brist|brusten|brustet|brustna|to burst / break / lack|B
+bry (sig)|3|bryr (sig)|brydde (sig)|brytt (sig)|bry (sig)|brydd|brytt|brydda|to care|B
+dyka|4 (y-ö-y)|dyker|dök|dykt|dyk|dykt|dykt|dykta|to dive|B
+döda|1|dödar|dödade|dödat|döda|dödad|dödat|dödade|to kill|B
+duga|4 (oregelbundna)|duger|dög/dugde|dugt|dug|—|—|—|to be good enough / suffice|B
+dölja|4 (ö-o-o)|döljer|dolde|dolt|dölj|dold|dolt|dolda|to hide / conceal|B
+fastna|1|fastnar|fastnade|fastnat|fastna|fastnad|fastnat|fastnade|to get stuck|B
+fatta|1|fattar|fattade|fattat|fatta|fattad|fattat|fattade|to grasp / understand / make (decision)|B
+finna|4 (i-a-u)|finner|fann|funnit|finn|funnen|funnet|funna|to find|B
+framstå|4 (oregelbundna)|framstår|framstod|framstått|framstå|framstådd|framstått|framstånden|to appear / stand out|B
+fungera|1|fungerar|fungerade|fungerat|fungera|—|—|—|to function / work|B
+förbereda|2a|förbereder|förberedde|förberett|förbered|förberedd|förberett|förberedda|to prepare|B
+förbinda|4 (i-a-u)|förbinder|förband|förbundit|förbind|förbunden|förbundet|förbundna|to connect / bind / bandage|B
+förbjuda|4 (u-ö-u)|förbjuder|förbjöd|förbjudit|förbjud|förbjuden|förbjudet|förbjudna|to forbid / prohibit|B
+föredra|4 (a-o-a)|föredrar|föredrog|föredragit|föredra|föredragen|föredraget|föredragna|to prefer|B
+förlova (sig)|1|förlovar (sig)|förlovade (sig)|förlovat (sig)|förlova (sig)|förlovad|förlovat|förlovade|to get engaged|B
+förutse|4 (oregelbundna)|förutser|förutsåg|förutsett|förutse|förutsedd|förutsett|förutsedda|to foresee / predict|B
+förutsätta|4 (oregelbundna)|förutsätter|förutsatte|förutsatt|förutsätt|förutsatt|förutsatt|förutsatta|to assume / presuppose|B
+förvara|1|förvarar|förvarade|förvarat|förvara|förvarad|förvarat|förvarade|to store / keep|B
+gifta (sig)|2b|gifter (sig)|gifte (sig)|gift (sig)|gift (sig)|gift|gift|gifta|to marry / get married|B
+glo|3|glor|glodde|glott|glo|glodd|glott|glodda|to stare|B
+glömma|2a|glömmer|glömde|glömt|glöm|glömd|glömt|glömda|to forget|B
+gny|3|gnyr|gnydde|gnytt|gny|gnydd|gnytt|gnydda|to whimper / whine|B
+gripa|4 (i-e-i)|griper|grep|gripit|grip|gripen|gripet|gripna|to seize / arrest / grip|B
+gry|3|gryr|grydde|grytt|gry|—|—|—|to dawn|B
+gräva|2a|gräver|grävde|grävt|gräv|grävd|grävt|grävda|to dig|B
+gömma|2a|gömmer|gömde|gömt|göm|gömd|gömt|gömda|to hide|B
+hata|1|hatar|hatade|hatat|hata|hatad|hatat|hatade|to hate|B
+hugga|4 (u-ö-u)|hugger|högg|huggit|hugg|huggen|hugget|huggna|to chop / cut / stab|B
+hälsa (på)|1|hälsar (på)|hälsade (på)|hälsat (på)|hälsa (på)|hälsad|hälsat|hälsade|to greet / visit|B
+ifrågasätta|4 (oregelbundna)|ifrågasätter|ifrågasatte|ifrågasatt|ifrågasätt|ifrågasatt|ifrågasatt|ifrågasatta|to question / challenge|B
+infalla|4 (a-ö-a)|infaller|inföll|infallit|infall|infallen|infallet|infallna|to occur / fall on (a date)|B
+ingå|4 (oregelbundna)|ingår|ingick|ingått|ingå|ingången|ingånget|ingångna|to be included / enter into|B
+innebära|4 (ä-a-u)|innebär|innebar|inneburit|innebär|inneburen|inneburet|inneburna|to mean / imply / entail|B
+inspektera|1|inspekterar|inspekterade|inspekterat|inspektera|inspekterad|inspekterat|inspekterade|to inspect|B
+instruera|1|instruerar|instruerade|instruerat|instruera|instruerad|instruerat|instruerade|to instruct|B
+intervjua|1|intervjuar|intervjuade|intervjuat|intervjua|intervjuad|intervjuat|intervjuade|to interview|B
+klara (sig)|1|klarar (sig)|klarade (sig)|klarat (sig)|klara (sig)|klarad|klarat|klarade|to manage / cope / pass|B
+konstruera|1|konstruerar|konstruerade|konstruerat|konstruera|konstruerad|konstruerat|konstruerade|to construct / design|B
+kontrollera|1|kontrollerar|kontrollerade|kontrollerat|kontrollera|kontrollerad|kontrollerat|kontrollerade|to check / control|B
+kräva|2a|kräver|krävde|krävt|kräv|krävd|krävt|krävda|to demand / require|B
+leda|2a|leder|ledde|lett|led|ledd|lett|ledda|to lead / conduct|B
+lida|4 (i-e-i)|lider|led|lidit|lid|liden|lidet|lidna|to suffer|B
+likna|1|liknar|liknade|liknat|likna|liknad|liknat|liknade|to resemble|B
+ljusna|1|ljusnar|ljusnade|ljusnat|ljusna|ljusnad|ljusnat|ljusnade|to grow light / brighten|B
+lossa|1|lossar|lossade|lossat|lossa|lossad|lossat|lossade|to loosen / unload|B
+låna|1|lånar|lånade|lånat|låna|lånad|lånat|lånade|to borrow / lend|B
+lägga|4 (oregelbundna)|lägger|la|lagt|lägg|lagd|lagt|lagda|to lay / put (horizontally)|B
+missförstå|4 (oregelbundna)|missförstår|missförstod|missförstått|missförstå|missförstådd|missförstått|missförstådda|to misunderstand|B
+njuta|4 (u-ö-u)|njuter|njöt|njutit|njut|njuten|njutet|njutna|to enjoy|B
+närma (sig)|1|närmar (sig)|närmade (sig)|närmat (sig)|närma (sig)|närmad|närmat|närmade|to approach|B
+ogilla|1|ogillar|ogillade|ogillat|ogilla|ogillad|ogillat|ogillade|to dislike|B
+omkomma|4 (oregelbundna)|omkommer|omkom|omkommit|omkom|omkommen|omkommet|omkomna|to perish / die (in accident)|B
+plugga|1|pluggar|pluggade|pluggat|plugga|pluggad|pluggat|pluggade|to study / cram|B
+pågå|4 (oregelbundna)|pågår|pågick|pågått|pågå|—|—|—|to go on / be in progress|B
+rita|1|ritar|ritade|ritat|rita|ritad|ritat|ritade|to draw|B
+salta|1|saltar|saltade|saltat|salta|saltad|saltat|saltade|to salt|B
+samarbeta|1|samarbetar|samarbetade|samarbetat|samarbeta|samarbetad|samarbetat|samarbetade|to cooperate / collaborate|B
+samla|1|samlar|samlade|samlat|samla|samlad|samlat|samlade|to collect / gather|B
+simma|1|simmar|simmade|simmat|simma|simmad|simmat|simmade|to swim|B
+sjunka|4 (u-ö-u)|sjunker|sjönk|sjunkit|sjunk|sjunken|sjunket|sjunkna|to sink|B
+skada|1|skadar|skadade|skadat|skada|skadad|skadat|skadade|to injure / damage|B
+ske|3|sker|skedde|skett|ske|—|—|—|to happen / occur|B
+skicka|1|skickar|skickade|skickat|skicka|skickad|skickat|skickade|to send|B
+skina|4 (i-e-i)|skiner|sken|skinit|skin|—|—|—|to shine|B
+skjuta|4 (u-ö-u)|skjuter|sköt|skjutit|skjut|skjuten|skjutet|skjutna|to shoot / push|B
+slippa|4 (i-a-u)|slipper|slapp|sluppit|slipp|sluppen|sluppet|sluppna|to avoid / not have to|B
+slänga|2a|slänger|slängde|slängt|släng|slängd|slängt|slängda|to throw away / toss|B
+smaksätta|4 (oregelbundna)|smaksätter|smaksatte|smaksatt|smaksätt|smaksatt|smaksatt|smaksatta|to flavor / season|B
+sminka|1|sminkar|sminkade|sminkat|sminka|sminkad|sminkat|sminkade|to put on makeup|B
+smyga|4 (y-ö-u)|smyger|smög|smugit|smyg|smugen|smuget|smugna|to sneak / creep|B
+smörja|4 (oregelbundna)|smörjer|smorde/smörjde|smort/smörjt|smörj|smord|smort|smorda|to lubricate / grease / butter|B
+sortera|1|sorterar|sorterade|sorterat|sortera|sorterad|sorterat|sorterade|to sort|B
+spinna|4 (i-a-u)|spinner|spann|spunnit|spinn|spunnen|spunnet|spunna|to spin / purr|B
+spricka|4 (i-a-u)|spricker|sprack|spruckit|sprick|sprucken|sprucket|spruckna|to crack / burst|B
+sprida|4 (i-e-i)|sprider|spred|spridit|sprid|spridd|spritt|spridda|to spread|B
+stapla|1|staplar|staplade|staplat|stapla|staplad|staplat|staplade|to stack / pile up|B
+stappla|1|stapplar|stapplade|stapplat|stappla|—|—|—|to stagger / stumble|B
+stiga|4 (i-e-i)|stiger|steg|stigit|stig|stigen|stiget|stigna|to rise / step / climb|B
+strypa|4 (y-ö-y)/2b|stryper|ströp/strypte|strypt|stryp|strypt|strypt|strypta|to strangle / choke|B
+strössla|1|strösslar|strösslade|strösslat|strössla|strösslad|strösslat|strösslade|to sprinkle (with toppings)|B
+stöda/stödja|4 (oregelbundna)|stöder/stödjer|stödde|stött|stöd|stödd|stött|stödda|to support|B
+supa|4 (u-ö-u)|super|söp|supit|sup|supen|supet|supna|to drink heavily / booze|B
+svida|4 (i-e-i)|svider|sved|svidit|svid|—|—|—|to sting / smart / burn|B
+så|3|sår|sådde|sått|så|sådd|sått|sådda|to sow / plant seeds|B
+sätta|4 (oregelbundna)|sätter|satte|satt|sätt|satt|satt|satta|to put / place / set|B
+tiga|4 (i-e-i)|tiger|teg|tigit|tig|—|—|—|to be silent / keep quiet|B
+tillkomma|4 (oregelbundna)|tillkommer|tillkom|tillkommit|tillkom|tillkommen|tillkommet|tillkomna|to be added / come into being|B
+tillsätta|4 (oregelbundna)|tillsätter|tillsatte|tillsatt|tillsätt|tillsatt|tillsatt|tillsatta|to add / appoint|B
+transportera|1|transporterar|transporterade|transporterat|transportera|transporterad|transporterat|transporterade|to transport|B
+tända|2a|tänder|tände|tänt|tänd|tänd|tänt|tända|to light / turn on|B
+umgås|4 (oregelbundna)|umgås|umgicks|umgåtts|umgås|—|—|—|to socialize / hang out|B
+undersöka|2b|undersöker|undersökte|undersökt|undersök|undersökt|undersökt|undersökta|to examine / investigate|B
+undvika|4 (i-e-i)|undviker|undvek|undvikit|undvik|undviken|undviket|undvikna|to avoid|B
+uppge|4 (oregelbundna)|uppger|uppgav|uppgivit/uppgett|uppge|uppgiven|uppgivet|uppgivna|to state / report / give up|B
+utgå|4 (oregelbundna)|utgår|utgick|utgått|utgå|utgången|utgånget|utgångna|to be based on / expire / depart|B
+utveckla|1|utvecklar|utvecklade|utvecklat|utveckla|utvecklad|utvecklat|utvecklade|to develop|B
+vika|4 (oregelbundna)|viker|vek|vikit/vikt|vik|vikt / viken|vikt / viket|vikta / vikna|to fold / yield|B
+vrida|4 (i-e-i)|vrider|vred|vridit|vrid|vriden|vridet|vridna|to twist / turn|B
+vänja|4 (oregelbundna)|vänjer|vande|vant|vänj|vand|vant|vanda|to accustom / get used to|B
+återge|4 (oregelbundna)|återger|återgav|återgivit/återgett|återge|återgiven|återgivet|återgivna|to reproduce / render / retell|B
+återgå|4 (oregelbundna)|återgår|återgick|återgått|återgå|återgången|återgånget|återgångna|to return / revert|B
+återkomma|4 (oregelbundna)|återkommer|återkom|återkommit|återkom|återkommen|återkommet|återkomna|to return / get back to|B
+ärva|2a|ärver|ärvde|ärvt|ärv|ärvd|ärvt|ärvda|to inherit|B
+övervinna|4 (i-a-u)|övervinner|övervann|övervunnit|övervinn|övervunnen|övervunnet|övervunna|to overcome / conquer|B`;
+
+    function parseDefaultDeck() {
+      return RAW_VERBS_DATA.trim().split('\n').map(line => {
+        const [inf, vgRaw, pres, pret, sup, imp, ppEn, ppEtt, ppPl, en, lvl] = line.split('|');
+        return {
+          inf: (inf || '').trim(),
+          vgRaw: (vgRaw || '').trim(),
+          pres: (pres || '').trim(),
+          pret: (pret || '').trim(),
+          sup: (sup || '').trim(),
+          imp: (imp || '').trim(),
+          ppEn: (ppEn || '—').trim(),
+          ppEtt: (ppEtt || '—').trim(),
+          ppPl: (ppPl || '—').trim(),
+          en: (en || '').trim(),
+          lvl: (lvl || 'A1').trim(),
+          isCustom: false
+        };
+      }).filter(v => v.inf.length > 0);
+    }
+
+    /* =========================================================================
+       2. VERBGRUPP MAPPING & EXACT TEXTBOOK DIAGRAM RENDERER
+       ========================================================================= */
+    function resolveVerbGroup(vgRaw, supinum = '', ppEn = '') {
+      const s = String(vgRaw || '').toLowerCase().trim();
+      const sup = String(supinum || '').toLowerCase().trim().split('/')[0].replace(/\s*\(.*?\)/g, '').trim();
+      const enForm = String(ppEn || '').toLowerCase().trim().split('/')[0].trim();
+
+      if (s === '1' || s === '1.' || s.startsWith('1')) return '1';
+      if (s.includes('2a')) return '2a';
+      if (s.includes('2b')) return '2b';
+      if (s === '3' || s === '3.' || s.startsWith('3')) return '3';
+      if (s.includes('4a')) return '4a';
+      if (s.includes('4b')) return '4b';
+
+      if (s.startsWith('4')) {
+        if (sup.endsWith('it') || enForm.endsWith('en')) return '4a';
+        return '4b';
+      }
+
+      if (sup.endsWith('at')) return '1';
+      if (sup.endsWith('it') || enForm.endsWith('en')) return '4a';
+      if (sup.endsWith('tt')) return '3';
+      return '4b';
+    }
+
+    function renderVerbGroupDiagram(groupKey) {
+      switch (groupKey) {
+        case '1':
+          return `
+            <div class="vg-diagram">
+              <span class="vg-label">1</span>
+              <div class="vg-box-wrap">
+                <span class="vg-stem">tärn<strong>a</strong></span>
+                <div class="vg-endings">
+                  <span>d</span>
+                  <span class="vg-mid">t</span>
+                  <span>d<strong>e</strong></span>
+                </div>
+              </div>
+            </div>`;
+        case '2a':
+          return `
+            <div class="vg-diagram">
+              <span class="vg-label">2a</span>
+              <div class="vg-box-wrap">
+                <span class="vg-stem">fyll</span>
+                <div class="vg-endings">
+                  <span>d</span>
+                  <span class="vg-mid">t</span>
+                  <span>da</span>
+                </div>
+              </div>
+            </div>`;
+        case '2b':
+          return `
+            <div class="vg-diagram">
+              <span class="vg-label">2b</span>
+              <div class="vg-box-wrap">
+                <span class="vg-stem">stek</span>
+                <div class="vg-endings">
+                  <span>t</span>
+                  <span class="vg-mid">t</span>
+                  <span>ta</span>
+                </div>
+              </div>
+            </div>`;
+        case '3':
+          return `
+            <div class="vg-diagram">
+              <span class="vg-label">3</span>
+              <div class="vg-box-wrap">
+                <span class="vg-stem">bre</span>
+                <div class="vg-endings">
+                  <span>dd</span>
+                  <span class="vg-mid">tt</span>
+                  <span>dda</span>
+                </div>
+              </div>
+            </div>`;
+        case '4a':
+          return `
+            <div class="vg-diagram flex-wrap">
+              <span class="vg-label">4a</span>
+              <span class="vg-sup-box">skrivit</span>
+              <span class="text-[9px] font-bold">→</span>
+              <div class="vg-box-wrap">
+                <span class="vg-stem">skriv</span>
+                <div class="vg-endings">
+                  <span>en</span>
+                  <span class="vg-mid">et</span>
+                  <span>na</span>
+                </div>
+              </div>
+            </div>`;
+        case '4b':
+        default:
+          return `
+            <div class="vg-diagram">
+              <span class="vg-label">4b</span>
+              <div class="vg-box-wrap">
+                <span class="vg-stem">gjor</span>
+                <div class="vg-endings">
+                  <span>d</span>
+                  <span class="vg-mid">t</span>
+                  <span>da</span>
+                </div>
+              </div>
+            </div>`;
+      }
+    }
+
+    /* =========================================================================
+       3. STATE & PERSISTENCE (localStorage)
+       ========================================================================= */
+    const STORAGE_KEY = 'svenska_verb_kort_365_v1';
+
+    let state = loadState();
+    let deck = [];
+    let sessionQueue = [];
+    let currentIndex = 0;
+    let isFlipped = false;
+
+    function loadState() {
+      const defaults = {
+        mode: 'commute', // 'commute' | 'all'
+        shuffleOn: true,
+        hideEnglishFront: false,
+        mastery: {}, // { infinitiv: 'good' | 'hard' | 'again' }
+        streak: 0,
+        lastStudyDate: null,
+        savedDeck: null // persists all 365+ verbs once edited/added
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        return { ...defaults, ...JSON.parse(raw) };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function initDeck() {
+      const base = (state.savedDeck && state.savedDeck.length > 0) ? state.savedDeck : parseDefaultDeck();
+      deck = base.map(v => ({
+        ...v,
+        vgKey: resolveVerbGroup(v.vgRaw, v.sup, v.ppEn),
+        hasPP: Boolean(v.ppEn && v.ppEn !== '—' && v.ppEn !== '-' && v.ppEn.trim() !== '')
+      }));
+      document.getElementById('total-verbs-badge').textContent = `${deck.length} verb`;
+    }
+
+    function persistDeck() {
+      state.savedDeck = deck.map(({ vgKey, hasPP, ...rest }) => rest);
+      saveState();
+      document.getElementById('total-verbs-badge').textContent = `${deck.length} verb`;
+    }
+
+    function recordDailyStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastStudyDate === today) return;
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      state.streak = state.lastStudyDate === yesterday ? state.streak + 1 : 1;
+      state.lastStudyDate = today;
+      saveState();
+      document.getElementById('streak-count').textContent = state.streak;
+    }
+
+    /* =========================================================================
+       4. FILTERING, SEARCHING & SESSION QUEUE
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getFilteredDeck() {
+      const lvl = document.getElementById('filter-level').value;
+      const vg = document.getElementById('filter-vg').value;
+      const status = document.getElementById('filter-status').value;
+      const q = document.getElementById('quick-search').value.trim().toLowerCase();
+
+      document.getElementById('clear-search-btn').classList.toggle('hidden', q.length === 0);
+
+      return deck.filter(v => {
+        if (lvl === 'Egna') {
+          if (!v.isCustom && v.lvl !== 'Egen') return false;
+        } else if (lvl !== 'Alla' && v.lvl !== lvl) {
+          return false;
+        }
+
+        if (vg !== 'Alla' && v.vgKey !== vg) return false;
+
+        const m = state.mastery[v.inf];
+        if (status === 'Nya' && m) return false;
+        if (status === 'Att repetera' && m !== 'hard' && m !== 'again') return false;
+        if (status === 'Kan den' && m !== 'good') return false;
+
+        if (q) {
+          const hay = `${v.inf} ${v.en} ${v.sup}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function buildSessionQueue() {
+      let list = getFilteredDeck();
+      if (state.shuffleOn) list = shuffleArray(list);
+
+      if (state.mode === 'commute') {
+        const priority = list.filter(v => state.mastery[v.inf] !== 'good');
+        const mastered = list.filter(v => state.mastery[v.inf] === 'good');
+        list = [...priority, ...mastered].slice(0, 20);
+      }
+
+      sessionQueue = list;
+      currentIndex = 0;
+      isFlipped = false;
+      updateToolbarUI();
+      renderCard();
+    }
+
+    function onFilterChange() {
+      buildSessionQueue();
+    }
+
+    function clearSearch() {
+      document.getElementById('quick-search').value = '';
+      onFilterChange();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('filter-level').value = 'Alla';
+      document.getElementById('filter-vg').value = 'Alla';
+      document.getElementById('filter-status').value = 'Alla';
+      document.getElementById('quick-search').value = '';
+      buildSessionQueue();
+    }
+
+    function setSessionMode(mode) {
+      state.mode = mode;
+      saveState();
+      buildSessionQueue();
+    }
+
+    function toggleShuffle() {
+      state.shuffleOn = !state.shuffleOn;
+      saveState();
+      buildSessionQueue();
+      showToast(state.shuffleOn ? 'Blandad ordning PÅ 🔀' : 'Alfabetisk ordning');
+    }
+
+    function toggleHideEnglish() {
+      state.hideEnglishFront = !state.hideEnglishFront;
+      saveState();
+      updateToolbarUI();
+      renderCard();
+    }
+
+    function updateToolbarUI() {
+      const mCommute = document.getElementById('mode-commute');
+      const mAll = document.getElementById('mode-all');
+
+      mCommute.className = state.mode === 'commute'
+        ? 'tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold transition bg-navy text-white'
+        : 'tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold transition bg-slate-100 text-slate-600';
+
+      mAll.className = state.mode === 'all'
+        ? 'tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold transition bg-navy text-white'
+        : 'tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold transition bg-slate-100 text-slate-600';
+
+      const btnShuf = document.getElementById('btn-shuffle');
+      btnShuf.className = state.shuffleOn
+        ? 'tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-navy bg-skysoft text-navy'
+        : 'tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-slate-200 bg-white text-slate-500';
+
+      const btnEng = document.getElementById('btn-hide-eng');
+      btnEng.textContent = state.hideEnglishFront ? '🇬🇧 Dold' : '🇬🇧 Synlig';
+      btnEng.className = state.hideEnglishFront
+        ? 'tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-amberwarm/40 bg-amberwarm-soft text-amber-900'
+        : 'tap-scale px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-slate-200 bg-white text-slate-600';
+
+      document.getElementById('header-subtitle').textContent = state.mode === 'commute'
+        ? `10-min Buss-pass • ${sessionQueue.length} kort`
+        : `Alla filtrerade • ${sessionQueue.length} kort`;
+    }
+
+    /* =========================================================================
+       5. FLASHCARD RENDERING, FLIPPING & SRS
+       ========================================================================= */
+    function renderCard() {
+      const masteredTotal = deck.filter(v => state.mastery[v.inf] === 'good').length;
+      const repeatTotal = deck.filter(v => state.mastery[v.inf] === 'hard' || state.mastery[v.inf] === 'again').length;
+
+      document.getElementById('streak-count').textContent = state.streak;
+      document.getElementById('mastered-label').textContent = `${masteredTotal} behärskade`;
+
+      const stage = document.getElementById('card-stage');
+      const controls = document.getElementById('controls-area');
+      const emptyEl = document.getElementById('empty-state');
+      const completeEl = document.getElementById('complete-state');
+
+      if (sessionQueue.length === 0) {
+        stage.classList.add('hidden');
+        controls.classList.add('hidden');
+        completeEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        document.getElementById('progress-label').textContent = '0 kort';
+        document.getElementById('progress-bar').style.width = '0%';
+        return;
+      }
+
+      if (currentIndex >= sessionQueue.length) {
+        stage.classList.add('hidden');
+        controls.classList.add('hidden');
+        emptyEl.classList.add('hidden');
+        completeEl.classList.remove('hidden');
+        document.getElementById('progress-label').textContent = `Klart! (${sessionQueue.length}/${sessionQueue.length})`;
+        document.getElementById('progress-bar').style.width = '100%';
+        document.getElementById('complete-repeat-btn').classList.toggle('hidden', repeatTotal === 0);
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      completeEl.classList.add('hidden');
+      stage.classList.remove('hidden');
+      controls.classList.remove('hidden');
+
+      const v = sessionQueue[currentIndex];
+      isFlipped = false;
+
+      document.getElementById('flashcard-inner').classList.remove('is-flipped');
+      document.getElementById('front-hint-box').classList.add('hidden');
+      document.getElementById('hint-toggle-btn').innerHTML = '<span>💡</span><span>Ledtråd: Visa verbgrupp</span>';
+      document.getElementById('rating-bar').classList.add('hidden');
+      document.getElementById('nav-bar').classList.remove('hidden');
+
+      const pct = Math.round(((currentIndex + 1) / sessionQueue.length) * 100);
+      document.getElementById('progress-label').textContent = `Kort ${currentIndex + 1} av ${sessionQueue.length}`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      // FRONT
+      document.getElementById('front-level-badge').textContent = v.lvl || '—';
+      document.getElementById('front-counter').textContent = `${currentIndex + 1} / ${sessionQueue.length}`;
+      document.getElementById('front-infinitiv').textContent = v.inf;
+
+      const engFront = document.getElementById('front-english');
+      engFront.textContent = v.en || '';
+      engFront.classList.toggle('hidden', state.hideEnglishFront || !v.en);
+
+      const m = state.mastery[v.inf];
+      const pill = document.getElementById('front-status-pill');
+      if (m === 'good') {
+        pill.textContent = '✓ Kan den';
+        pill.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-sage-soft text-sage';
+      } else if (m === 'hard' || m === 'again') {
+        pill.textContent = '• Att repetera';
+        pill.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-coral-soft text-coral';
+      } else {
+        pill.className = 'hidden';
+      }
+
+      document.getElementById('front-hint-diagram').innerHTML = renderVerbGroupDiagram(v.vgKey);
+
+      // BACK (Exact 2-Tier x 5-Column Layout)
+      document.getElementById('back-level-badge').textContent = v.lvl || '—';
+      document.getElementById('back-english-banner').textContent = v.en || '—';
+      document.getElementById('back-infinitiv').textContent = v.inf;
+      document.getElementById('back-vg-diagram').innerHTML = renderVerbGroupDiagram(v.vgKey);
+      document.getElementById('back-presens').textContent = v.pres || '—';
+      document.getElementById('back-preteritum').textContent = v.pret || '—';
+      document.getElementById('back-supinum').textContent = v.sup || '—';
+      document.getElementById('back-imperativ').textContent = v.imp || '—';
+      document.getElementById('back-vg-sublabel').textContent = v.vgRaw || `Grupp ${v.vgKey}`;
+      document.getElementById('back-pp-en').textContent = v.hasPP ? v.ppEn : '—';
+      document.getElementById('back-pp-ett').textContent = v.hasPP ? v.ppEtt : '—';
+      document.getElementById('back-pp-pl').textContent = v.hasPP ? v.ppPl : '—';
+      document.getElementById('back-no-pp-note').classList.toggle('hidden', v.hasPP);
+    }
+
+    function handleCardClick(e) {
+      if (e.target.closest('button')) return;
+      flipCard();
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('is-flipped', isFlipped);
+      document.getElementById('rating-bar').classList.toggle('hidden', !isFlipped);
+      document.getElementById('nav-bar').classList.toggle('hidden', isFlipped);
+    }
+
+    function toggleFrontHint(e) {
+      e.stopPropagation();
+      const box = document.getElementById('front-hint-box');
+      const btn = document.getElementById('hint-toggle-btn');
+      const hidden = box.classList.toggle('hidden');
+      btn.innerHTML = hidden
+        ? '<span>💡</span><span>Ledtråd: Visa verbgrupp</span>'
+        : '<span>🙈</span><span>Dölj ledtråd</span>';
+    }
+
+    function rateCard(rating) {
+      const v = sessionQueue[currentIndex];
+      state.mastery[v.inf] = rating;
+      recordDailyStreak();
+      saveState();
+
+      if (rating === 'again') {
+        const insertAt = Math.min(currentIndex + 4, sessionQueue.length);
+        sessionQueue.splice(insertAt, 0, v);
+        showToast('Återkommer snart i passet 🔁');
+      }
+
+      currentIndex += 1;
+      renderCard();
+    }
+
+    function nextCard() {
+      if (currentIndex < sessionQueue.length - 1) {
+        currentIndex += 1;
+        renderCard();
+      }
+    }
+
+    function prevCard() {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderCard();
+      }
+    }
+
+    function restartSession() {
+      buildSessionQueue();
+    }
+
+    function practiceRepeatCards() {
+      document.getElementById('filter-status').value = 'Att repetera';
+      buildSessionQueue();
+    }
+
+    /* =========================================================================
+       6. SWEDISH AUDIO (sv-SE) & TOUCH SWIPE GESTURES
+       ========================================================================= */
+    function speakCurrentVerb(e) {
+      if (e) e.stopPropagation();
+      if (!sessionQueue[currentIndex]) return;
+      const text = sessionQueue[currentIndex].inf.replace(/\(.*?\)/g, '').trim();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'sv-SE';
+        utter.rate = 0.9;
+        window.speechSynthesis.speak(utter);
+      } else {
+        showToast('Ljud stöds ej i denna webbläsare');
+      }
+    }
+
+    // Touch swipe left/right on card stage
+    let touchStartX = 0;
+    let touchStartY = 0;
+    document.getElementById('card-stage').addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    document.getElementById('card-stage').addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) nextCard();
+        else prevCard();
+      }
+    }, { passive: true });
+
+    /* =========================================================================
+       7. ADD / EDIT VERB MODAL + "AUTO-FYLL PARTICIP" HELPER
+       ========================================================================= */
+    function openAddVerbModal(editIndex = -1) {
+      document.getElementById('vf-edit-index').value = editIndex;
+      if (editIndex >= 0 && deck[editIndex]) {
+        const v = deck[editIndex];
+        document.getElementById('add-modal-title').textContent = `Redigera: ${v.inf}`;
+        document.getElementById('vf-inf').value = v.inf;
+        document.getElementById('vf-en').value = v.en;
+        document.getElementById('vf-vg').value = v.vgRaw;
+        document.getElementById('vf-lvl').value = v.lvl || 'Egen';
+        document.getElementById('vf-pres').value = v.pres;
+        document.getElementById('vf-pret').value = v.pret;
+        document.getElementById('vf-sup').value = v.sup;
+        document.getElementById('vf-imp').value = v.imp;
+        document.getElementById('vf-ppen').value = v.ppEn === '—' ? '' : v.ppEn;
+        document.getElementById('vf-ppett').value = v.ppEtt === '—' ? '' : v.ppEtt;
+        document.getElementById('vf-pppl').value = v.ppPl === '—' ? '' : v.ppPl;
+      } else {
+        document.getElementById('add-modal-title').textContent = '+ Lägg till nytt verb';
+        document.getElementById('verb-form').reset();
+        document.getElementById('vf-lvl').value = 'Egen';
+      }
+      document.getElementById('add-verb-modal').classList.remove('hidden');
+    }
+
+    function closeAddVerbModal() {
+      document.getElementById('add-verb-modal').classList.add('hidden');
+    }
+
+    function editCurrentVerb(e) {
+      if (e) e.stopPropagation();
+      const v = sessionQueue[currentIndex];
+      if (!v) return;
+      const idx = deck.findIndex(item => item.inf === v.inf);
+      if (idx !== -1) openAddVerbModal(idx);
+    }
+
+    function autoFillParticip() {
+      const sup = document.getElementById('vf-sup').value.trim();
+      const vgRaw = document.getElementById('vf-vg').value.trim();
+      if (!sup) {
+        showToast('Fyll i Supinum först!');
+        return;
+      }
+      const g = resolveVerbGroup(vgRaw, sup, '');
+      let en = '', ett = sup, pl = '';
+
+      if (g === '1') {
+        const stem = sup.replace(/t$/, '');
+        en = stem + 'd';
+        ett = sup;
+        pl = stem + 'de';
+      } else if (g === '2a' || g === '4b') {
+        const stem = sup.replace(/t$/, '');
+        en = stem + 'd';
+        ett = sup;
+        pl = stem + 'da';
+      } else if (g === '2b') {
+        en = sup;
+        ett = sup;
+        pl = sup + 'a';
+      } else if (g === '3') {
+        const stem = sup.replace(/tt$/, '');
+        en = stem + 'dd';
+        ett = sup;
+        pl = stem + 'dda';
+      } else if (g === '4a') {
+        const stem = sup.replace(/it$/, '');
+        en = stem + 'en';
+        ett = stem + 'et';
+        pl = stem + 'na';
+      }
+
+      document.getElementById('vf-ppen').value = en;
+      document.getElementById('vf-ppett').value = ett;
+      document.getElementById('vf-pppl').value = pl;
+      showToast(`Auto-fyllde för Grupp ${g} ✨`);
+    }
+
+    function saveVerbForm(e) {
+      e.preventDefault();
+      const editIdx = parseInt(document.getElementById('vf-edit-index').value, 10);
+      const inf = document.getElementById('vf-inf').value.trim();
+      const en = document.getElementById('vf-en').value.trim();
+      const vgRaw = document.getElementById('vf-vg').value.trim() || '1.';
+      const lvl = document.getElementById('vf-lvl').value;
+      const pres = document.getElementById('vf-pres').value.trim();
+      const pret = document.getElementById('vf-pret').value.trim();
+      const sup = document.getElementById('vf-sup').value.trim();
+      const imp = document.getElementById('vf-imp').value.trim();
+      const ppEn = document.getElementById('vf-ppen').value.trim() || '—';
+      const ppEtt = document.getElementById('vf-ppett').value.trim() || '—';
+      const ppPl = document.getElementById('vf-pppl').value.trim() || '—';
+
+      const newVerb = {
+        inf, vgRaw, pres, pret, sup, imp, ppEn, ppEtt, ppPl, en, lvl,
+        isCustom: editIdx >= 0 ? deck[editIdx].isCustom : true,
+        vgKey: resolveVerbGroup(vgRaw, sup, ppEn),
+        hasPP: ppEn !== '—' && ppEn !== '-'
+      };
+
+      if (editIdx >= 0) {
+        deck[editIdx] = newVerb;
+        showToast(`Uppdaterade "${inf}" ✓`);
+      } else {
+        deck.unshift(newVerb);
+        showToast(`Lade till "${inf}" ✓`);
+      }
+
+      persistDeck();
+      closeAddVerbModal();
+      if (!document.getElementById('manage-modal').classList.contains('hidden')) {
+        renderManageList();
+      }
+      buildSessionQueue();
+    }
+
+    /* =========================================================================
+       8. HANTERA / CSV MODAL (SEARCH, EDIT, DELETE, IMPORT MERGE, EXPORT)
+       ========================================================================= */
+    function openManageModal() {
+      document.getElementById('manage-search').value = '';
+      renderManageList();
+      document.getElementById('manage-modal').classList.remove('hidden');
+    }
+
+    function closeManageModal() {
+      document.getElementById('manage-modal').classList.add('hidden');
+    }
+
+    function renderManageList() {
+      const q = document.getElementById('manage-search').value.trim().toLowerCase();
+      document.getElementById('manage-count-sub').textContent = `${deck.length} verb sparade lokalt`;
+
+      const matches = deck
+        .map((v, idx) => ({ v, idx }))
+        .filter(({ v }) => !q || `${v.inf} ${v.en} ${v.vgRaw}`.toLowerCase().includes(q))
+        .slice(0, 80); // Render up to 80 at a time for instant mobile scrolling
+
+      const container = document.getElementById('manage-list');
+      if (matches.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Inga verb hittades.</p>`;
+        return;
+      }
+
+      container.innerHTML = matches.map(({ v, idx }) => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold text-navy truncate">${escapeHtml(v.inf)}</span>
+              <span class="text-[10px] font-bold bg-skysoft text-navy px-1.5 py-0.5 rounded">Gr. ${escapeHtml(v.vgKey)}</span>
+              <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(v.lvl)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(v.en)} • ${escapeHtml(v.ppEn)} / ${escapeHtml(v.ppEtt)} / ${escapeHtml(v.ppPl)}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openAddVerbModal(${idx})" class="tap-scale px-2 py-1 rounded-lg bg-slate-100 text-navy text-[11px] font-bold">Redigera</button>
+            <button onclick="requestDeleteVerb(${idx})" class="tap-scale px-2 py-1 rounded-lg bg-coral-soft text-coral text-[11px] font-bold">Ta bort</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function requestDeleteVerb(idx) {
+      const v = deck[idx];
+      if (!v) return;
+      openConfirmModal(
+        `Ta bort "${v.inf}"?`,
+        'Verbet tas bort från din lokala kortlek.',
+        () => {
+          deck.splice(idx, 1);
+          persistDeck();
+          renderManageList();
+          buildSessionQueue();
+          showToast(`Tog bort "${v.inf}"`);
+        }
+      );
+    }
+
+    function requestResetProgress() {
+      openConfirmModal(
+        'Nollställ framgång?',
+        'Alla behärskade kort och din dagliga streak nollställs. Dina 365+ verb ligger kvar.',
+        () => {
+          state.mastery = {};
+          state.streak = 0;
+          state.lastStudyDate = null;
+          saveState();
+          buildSessionQueue();
+          closeManageModal();
+          showToast('Framgång nollställd');
+        }
+      );
+    }
+
+    // CSV Parser & Merge Import
+    function parseCSVLine(line) {
+      const res = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === ',' && !inQ) {
+          res.push(cur.trim()); cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    function handleCSVImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const lines = e.target.result.split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (lines.length < 2) throw new Error('Tom CSV-fil.');
+          const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase());
+          const idx = (keys) => headers.findIndex(h => keys.some(k => h.includes(k)));
+
+          const iInf = idx(['infinitiv']);
+          if (iInf === -1) throw new Error('Saknar kolumnen "Infinitiv".');
+          const iEn = idx(['english', 'translation', 'engelska']);
+          const iVg = idx(['verbgrupp', 'grupp']);
+          const iPres = idx(['presens']);
+          const iPret = idx(['preteritum', 'preteteritum']);
+          const iSup = idx(['supinum']);
+          const iImp = idx(['imperativ']);
+          const iLvl = idx(['nivå', 'niva', 'level']);
+          const iPpEn = idx(['en-form', 'en form']);
+          const iPpEtt = idx(['ett-form', 'ett form']);
+          const iPpPl = idx(['plural', 'bestämd']);
+
+          let added = 0, updated = 0;
+          for (let r = 1; r < lines.length; r++) {
+            const c = parseCSVLine(lines[r]);
+            const inf = c[iInf];
+            if (!inf) continue;
+            const vgRaw = iVg !== -1 ? (c[iVg] || '1.') : '1.';
+            const sup = iSup !== -1 ? (c[iSup] || '') : '';
+            const ppEn = iPpEn !== -1 ? (c[iPpEn] || '—') : '—';
+            const obj = {
+              inf,
+              en: iEn !== -1 ? (c[iEn] || '') : '',
+              vgRaw,
+              pres: iPres !== -1 ? (c[iPres] || '') : '',
+              pret: iPret !== -1 ? (c[iPret] || '') : '',
+              sup,
+              imp: iImp !== -1 ? (c[iImp] || '') : '',
+              lvl: iLvl !== -1 ? (c[iLvl] || 'Egen') : 'Egen',
+              ppEn,
+              ppEtt: iPpEtt !== -1 ? (c[iPpEtt] || '—') : '—',
+              ppPl: iPpPl !== -1 ? (c[iPpPl] || '—') : '—',
+              isCustom: true,
+              vgKey: resolveVerbGroup(vgRaw, sup, ppEn),
+              hasPP: ppEn !== '—' && ppEn !== '-' && ppEn.trim() !== ''
+            };
+
+            const existingIdx = deck.findIndex(d => d.inf.toLowerCase() === inf.toLowerCase());
+            if (existingIdx >= 0) {
+              deck[existingIdx] = obj;
+              updated++;
+            } else {
+              deck.push(obj);
+              added++;
+            }
+          }
+
+          persistDeck();
+          renderManageList();
+          buildSessionQueue();
+          showToast(`CSV klar: +${added} nya, ${updated} uppdaterade 🎉`);
+        } catch (err) {
+          showToast(`Importfel: ${err.message}`);
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
+    }
+
+    function exportDeckCSV() {
+      const headers = [
+        'Infinitiv', 'English Translation', 'Verbgrupp', 'Presens', 'Preteritum',
+        'Supinum', 'Imperativ', 'Nivå', 'Perfekt Particip (En-form)',
+        'Perfekt Particip (Ett-form)', 'Perfekt Particip (Plural / Bestämd)'
+      ];
+      const csvCell = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+      const rows = [headers.join(',')];
+      deck.forEach(v => {
+        rows.push([
+          v.inf, v.en, v.vgRaw, v.pres, v.pret, v.sup, v.imp, v.lvl, v.ppEn, v.ppEtt, v.ppPl
+        ].map(csvCell).join(','));
+      });
+
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `svenska_verb_kort_${deck.length}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exporterade ${deck.length} verb till CSV ⬇️`);
+    }
+
+    /* =========================================================================
+       9. UTILITIES, CONFIRM MODAL & INIT
+       ========================================================================= */
+    function openConfirmModal(title, body, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-body').textContent = body;
+      const btn = document.getElementById('confirm-ok-btn');
+      btn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('add-verb-modal').classList.contains('hidden')) return;
+      if (!document.getElementById('manage-modal').classList.contains('hidden')) return;
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+      else if (e.code === 'ArrowRight') nextCard();
+      else if (e.code === 'ArrowLeft') prevCard();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initDeck();
+      buildSessionQueue();
+    });
+  </script>
+</body>
+</html>
